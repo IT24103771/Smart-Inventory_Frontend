@@ -1,0 +1,132 @@
+.noti-wrap {
+    padding: 22px;
+    background: #f5f7fb;
+    min-height: 100vh;
+  }
+  
+  .noti-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  
+  .noti-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .muted {
+    color: #64748b;
+    margin: 6px 0 0;
+  }
+  
+  .alert {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .noti-list {
+    display: grid;
+    gap: 12px;
+  }
+  
+  .noti-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  
+  .noti-card.unread {
+    border-color: #fdba74;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+  }
+  
+  .noti-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .noti-title {
+    font-weight: 800;
+    color: #0f172a;
+  }
+  
+  .noti-meta {
+    margin-top: 6px;
+    color: #475569;
+    font-size: 13px;
+  }
+  
+  .noti-body {
+    margin-top: 10px;
+    color: #0f172a;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+  
+  .noti-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+  
+  .pill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    background: #f8fafc;
+  }
+  
+  .pill.warn {
+    border-color: #fdba74;
+    background: #fff7ed;
+  }
+  
+  .btn {
+    background: #0f172a;
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  
+  .btn:hover { opacity: 0.92; }
+  
+  .btn.small {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  
+  .btn.ghost {
+    background: transparent;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+  
+  .btn.danger {
+    background: #b91c1c;
+  }
+  
+  .empty {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 18px;
+    color: #64748b;
+  }
+  

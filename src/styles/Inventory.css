@@ -1,0 +1,136 @@
+/* Page */
+.inv-page{
+    padding: 26px;
+    min-height: 100vh;
+    color: #111827;
+    font-family: Arial, sans-serif;
+  }
+  
+  /* Header (if you have heading/subtitle) */
+  .inv-head h1{
+    margin: 0 0 6px 0;
+    font-size: 30px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  
+  .muted{
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  /* Layout */
+  .inv-grid{
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+  }
+  
+  @media (max-width: 900px){
+    .inv-grid{ grid-template-columns: 1fr; }
+  }
+  
+  /* Cards (FORCE WHITE like products) */
+  .inv-page .card{
+    background: #ffffff !important;
+    border: 1px solid rgba(17,24,39,0.08);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(17,24,39,0.08);
+    color: #111827;
+  }
+  
+  /* Form */
+  .inv-page .form{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* Labels */
+  .inv-page label{
+    font-size: 13px;
+    color: #334155;
+    font-weight: 700;
+  }
+  
+  /* Inputs */
+  .inv-page input,
+  .inv-page select{
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(17,24,39,0.12);
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  .inv-page input::placeholder{
+    color: #94a3b8;
+  }
+  
+  /* Fix dropdown options */
+  .inv-page select option{
+    background: #ffffff;
+    color: #111827;
+  }
+  
+  /* Focus */
+  .inv-page input:focus,
+  .inv-page select:focus{
+    border-color: #6d5efc;
+    box-shadow: 0 0 0 3px rgba(109,94,252,0.15);
+  }
+  
+  /* Buttons */
+  .inv-page .btn{
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: #6d5efc;
+    color: white;
+    cursor: pointer;
+    font-weight: 800;
+    transition: 0.2s;
+    box-shadow: 0 12px 26px rgba(109,94,252,0.18);
+  }
+  
+  .inv-page .btn:hover{
+    background: #4f46e5;
+  }
+  
+  /* Table */
+  .inv-page .table{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: #ffffff;
+  }
+  
+  .inv-page .table th,
+  .inv-page .table td{
+    padding: 12px;
+    border-bottom: 1px solid rgba(17,24,39,0.06);
+    color: #111827;
+  }
+  
+  .inv-page .table th{
+    color: #64748b;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 800;
+    border-bottom: 2px solid rgba(17,24,39,0.08);
+  }
+  
+  /* Row hover */
+  .inv-page .table tbody tr:hover{
+    background: rgba(109,94,252,0.06);
+  }
+  
+  /* Status (keep your colors but readable) */
+  .safe{ color: #16a34a; font-weight: 800; }
+  .expired{ color: #dc2626; font-weight: 800; }
+  .expiring{ color: #d97706; font-weight: 800; }
+  

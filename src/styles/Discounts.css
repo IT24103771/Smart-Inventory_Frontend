@@ -1,0 +1,258 @@
+.discounts-page{
+  padding: 26px;
+  min-height: 100vh;
+  color: #111827;
+  font-family: Arial, sans-serif;
+}
+
+/* Header */
+.page-header{
+  margin-bottom: 18px;
+}
+
+.page-header h1{
+  font-size: 30px;
+  margin: 0 0 6px 0;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.page-header p{
+  margin: 0;
+  color: #64748b;
+}
+
+/* Section Card (match products .card) */
+.section-card{
+  background: #ffffff !important;
+  border: 1px solid rgba(17,24,39,0.08);
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 18px;
+  box-shadow: 0 8px 24px rgba(17,24,39,0.08);
+}
+
+/* Section title */
+.section-title{
+  display:flex;
+  align-items:flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.section-title h2{
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.muted{
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Banner */
+.banner{
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+  border: 1px solid rgba(17,24,39,0.10);
+  background: rgba(255,255,255,0.9);
+}
+
+.banner-error{
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.22);
+  color: #991b1b;
+}
+
+/* Form */
+.form-grid{
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 14px;
+}
+
+@media (max-width: 900px){
+  .form-grid{
+    grid-template-columns: 1fr;
+  }
+}
+
+.field{
+  display:flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-wide{
+  grid-column: 1 / -1;
+}
+
+.discounts-page label{
+  font-size: 13px;
+  color: #334155;
+  font-weight: 700;
+}
+
+.discounts-page input,
+.discounts-page select{
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(17,24,39,0.12);
+  background: #ffffff;
+  color: #111827;
+  outline: none;
+}
+
+.discounts-page input::placeholder{
+  color: #94a3b8;
+}
+
+/* Fix dropdown visibility */
+.discounts-page select option{
+  background: #ffffff;
+  color: #111827;
+}
+
+.discounts-page input:focus,
+.discounts-page select:focus{
+  border-color: #6d5efc;
+  box-shadow: 0 0 0 3px rgba(109,94,252,0.15);
+}
+
+/* Preview row */
+.preview-row{
+  margin-top: 14px;
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.preview-card{
+  flex: 1;
+  min-width: 240px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(17,24,39,0.08);
+  background: #ffffff;
+}
+
+.preview-name{
+  font-weight: 900;
+  margin-bottom: 4px;
+  color: #0f172a;
+}
+
+.preview-meta{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Button (match products btn-primary) */
+.btn-primary{
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: #6d5efc;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: 800;
+  box-shadow: 0 12px 26px rgba(109,94,252,0.18);
+}
+
+.btn-primary:hover{
+  background: #4f46e5;
+}
+
+/* List */
+.list{
+  display:flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* List item (white) */
+.list-item{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(17,24,39,0.08);
+  box-shadow: 0 6px 18px rgba(17,24,39,0.06);
+}
+
+.li-title{
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.li-sub{
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.li-right{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Pills */
+.pill{
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(109,94,252,0.30);
+  background: rgba(109,94,252,0.10);
+  font-weight: 900;
+  font-size: 13px;
+  color: #3730a3;
+}
+
+/* Status */
+.status{
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 13px;
+  border: 1px solid rgba(17,24,39,0.10);
+  background: rgba(17,24,39,0.04);
+  color: #334155;
+}
+
+.status.active{
+  border-color: rgba(34,197,94,0.22);
+  background: rgba(34,197,94,0.12);
+  color: #166534;
+}
+
+.status.inactive{
+  border-color: rgba(148,163,184,0.25);
+  background: rgba(148,163,184,0.12);
+  color: #475569;
+}
+
+/* Skeleton/Empty */
+.skeleton,
+.empty{
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.92);
+  border: 1px dashed rgba(17,24,39,0.14);
+  color: #64748b;
+}

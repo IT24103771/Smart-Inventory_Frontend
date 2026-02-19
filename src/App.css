@@ -1,38 +1,94 @@
-.App {
-  text-align: center;
+/* ===== Global base ===== */
+:root{
+  --bg1: #fde7f3;       /* soft pink */
+  --bg2: #e9e7ff;       /* soft lavender */
+  --card: rgba(255,255,255,0.82);
+  --card-border: rgba(17, 24, 39, 0.08);
+  --text: #111827;
+  --muted: #64748b;
+  --primary: #6d5efc;
+  --primary2: #4f46e5;
 }
 
-.App-logo {
-  height: 40vmin;
+*{ box-sizing: border-box; }
+
+html, body, #root{
+  height: 100%;
+}
+
+body{
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+
+  /* Soft gradient background like the reference */
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* ===== Subtle background "project-related" pattern (boxes/barcode style) ===== */
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
   pointer-events: none;
+  z-index: 0;
+
+  /* two layered patterns: soft dots + barcode stripes */
+  background:
+    radial-gradient(circle at 20% 20%, rgba(109,94,252,0.10) 0 2px, transparent 3px) 0 0/40px 40px,
+    linear-gradient(90deg, rgba(17,24,39,0.06) 0 1px, transparent 1px 6px) 0 0/32px 32px;
+  opacity: 0.55;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+/* App wrapper */
+.App{
+  position: relative;
+  z-index: 1; /* above the background overlay */
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  text-align: left; /* better for dashboards/forms */
+}
+
+/* ===== Optional: common utility for "card" look ===== */
+.card{
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(17,24,39,0.10);
+  backdrop-filter: blur(10px);
+}
+
+/* Buttons base */
+.btn{
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary{
+  background: var(--primary);
   color: white;
 }
+.btn-primary:hover{ background: var(--primary2); }
 
-.App-link {
-  color: #61dafb;
+.btn-ghost{
+  background: transparent;
+  border: 1px solid rgba(17,24,39,0.12);
+  color: var(--text);
+}
+.btn-ghost:hover{ background: rgba(255,255,255,0.60); }
+
+/* Inputs base */
+input, select, textarea{
+  font-family: inherit;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Remove CRA default unused styles */
+.App-logo,
+.App-header,
+.App-link{
+  display: none;
 }
