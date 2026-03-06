@@ -12,6 +12,10 @@ const Dashboard = () => {
 
   const [error, setError] = useState("");
 
+  // ✅ report status UI
+  const [reportMsg, setReportMsg] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+
   const load = async () => {
     try {
       setError("");
@@ -35,6 +39,52 @@ const Dashboard = () => {
       setSales(Array.isArray(sData) ? sData : []);
     } catch (e) {
       setError("Failed to load dashboard data.");
+    }
+  };
+
+  // ✅ Generate report (CSV download) + show report id
+  const generateReport = async () => {
+    try {
+      setReportLoading(true);
+      setReportMsg("");
+      setError("");
+
+      const res = await fetch(`${API}/api/reports/dashboard-summary.csv`);
+
+      if (!res.ok) throw new Error("Report download failed");
+
+      const reportId = res.headers.get("X-Report-Id"); // backend sends this
+      const contentDisposition = res.headers.get("content-disposition");
+
+      // use filename from header if available, else fallback
+      let filename = "dashboard-summary.csv";
+      if (contentDisposition && contentDisposition.includes("filename=")) {
+        const raw = contentDisposition.split("filename=")[1];
+        filename = raw.replaceAll('"', "").trim();
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      setReportMsg(
+        reportId
+          ? `Report generated successfully! Report ID: ${reportId}`
+          : "Report generated successfully!"
+      );
+    } catch (e) {
+      setReportMsg("");
+      setError(e?.message || "Report generation failed.");
+    } finally {
+      setReportLoading(false);
     }
   };
 
@@ -84,8 +134,6 @@ const Dashboard = () => {
   }, [sales]);
 
   // Monthly expiry loss (still from inventory table)
-  // NOTE: this uses inventoryResponse.productName and quantity.
-  // If you want accurate loss, create backend endpoint later.
   const monthlyExpiryLoss = useMemo(() => {
     const expired = inventory.filter((x) =>
       (x.status || "").toLowerCase().includes("expired")
@@ -108,200 +156,229 @@ const Dashboard = () => {
 
   return (
     <div className="dash-page">
-      <div className="dash-header">
-        <div>
-          <h1>Dashboard</h1>
-          <p className="subtitle">
-            Summary cards are loaded from backend. Tables/charts use inventory & sales.
-          </p>
-        </div>
+      {/* ✅ VIDEO BACKGROUND */}
+      <video
+        className="dash-bg-video"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+      >
+        <source src="/video/background.mp4" type="video/mp4" />
+      </video>
 
-        <div className="dash-actions">
-          <button className="btn btn-ghost" onClick={load}>
-            Refresh
-          </button>
-        </div>
-      </div>
+      {/* ✅ DARK/BLUR OVERLAY for readability */}
+      <div className="dash-bg-overlay" />
 
-      {error && <div className="banner banner-error">{error}</div>}
-
-      {/* KPI Cards (NOW FROM BACKEND SUMMARY) */}
-      <div className="kpi-grid">
-        <div className="kpi">
-          <div className="kpi-label">Total Products</div>
-          <div className="kpi-value">{summary?.totalProducts ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Total Inventory Batches</div>
-          <div className="kpi-value">{summary?.totalBatches ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Total Stock Qty</div>
-          <div className="kpi-value">{summary?.totalStockQty ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Low Stock Batches</div>
-          <div className="kpi-value">{summary?.lowStockBatches ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Expiring Soon (≤ 7 days)</div>
-          <div className="kpi-value">{summary?.expiringSoonBatches ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Expired Batches</div>
-          <div className="kpi-value">{summary?.expiredBatches ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Sales Today (Qty)</div>
-          <div className="kpi-value">{summary?.salesTodayQty ?? "-"}</div>
-        </div>
-
-        <div className="kpi">
-          <div className="kpi-label">Active Discounts</div>
-          <div className="kpi-value">{summary?.activeDiscounts ?? "-"}</div>
-        </div>
-      </div>
-
-      <div className="dash-grid">
-        {/* Near Expiry List */}
-        <div className="card">
-          <div className="card-title">
-            <h2>Near-Expiry Product List</h2>
-            <span className="muted">Expired + Expiring Soon</span>
+      {/* ✅ CONTENT */}
+      <div className="dash-content">
+        <div className="dash-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p className="subtitle">
+              Summary cards are loaded from backend. Tables/charts use inventory
+              & sales.
+            </p>
           </div>
 
-          {nearExpiryList.length === 0 ? (
-            <div className="empty">No near-expiry items 🎉</div>
-          ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Batch</th>
-                    <th>Expiry</th>
-                    <th className="right">Qty</th>
-                    <th className="right">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {nearExpiryList.map((x) => (
-                    <tr key={x.id}>
-                      <td>{x.productName}</td>
-                      <td>{x.batchNumber}</td>
-                      <td>{x.expiryDate}</td>
-                      <td className="right">{x.quantity}</td>
-                      <td className="right">
-                        <span
-                          className={
-                            "pill " +
-                            ((x.status || "").toLowerCase().includes("expired")
-                              ? "pill-bad"
-                              : "pill-warn")
-                          }
-                        >
-                          {x.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <div className="dash-actions">
+            {/* ✅ NEW: report button */}
+            <button
+              className="btn"
+              onClick={generateReport}
+              disabled={reportLoading}
+              title="Download dashboard summary report"
+            >
+              {reportLoading ? "Generating..." : "Generate Report"}
+            </button>
 
-              <div className="muted note">
-                Showing first 12 items…
+            <button className="btn btn-ghost" onClick={load}>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        {error && <div className="banner banner-error">{error}</div>}
+        {reportMsg && <div className="banner banner-success">{reportMsg}</div>}
+
+        {/* KPI Cards (FROM BACKEND SUMMARY) */}
+        <div className="kpi-grid">
+          <div className="kpi">
+            <div className="kpi-label">Total Products</div>
+            <div className="kpi-value">{summary?.totalProducts ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Total Inventory Batches</div>
+            <div className="kpi-value">{summary?.totalBatches ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Total Stock Qty</div>
+            <div className="kpi-value">{summary?.totalStockQty ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Low Stock Batches</div>
+            <div className="kpi-value">{summary?.lowStockBatches ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Expiring Soon (≤ 7 days)</div>
+            <div className="kpi-value">{summary?.expiringSoonBatches ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Expired Batches</div>
+            <div className="kpi-value">{summary?.expiredBatches ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Sales Today (Qty)</div>
+            <div className="kpi-value">{summary?.salesTodayQty ?? "-"}</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi-label">Active Discounts</div>
+            <div className="kpi-value">{summary?.activeDiscounts ?? "-"}</div>
+          </div>
+        </div>
+
+        <div className="dash-grid">
+          {/* Near Expiry List */}
+          <div className="card">
+            <div className="card-title">
+              <h2>Near-Expiry Product List</h2>
+              <span className="muted">Expired + Expiring Soon</span>
+            </div>
+
+            {nearExpiryList.length === 0 ? (
+              <div className="empty">No near-expiry items 🎉</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Batch</th>
+                      <th>Expiry</th>
+                      <th className="right">Qty</th>
+                      <th className="right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {nearExpiryList.map((x) => (
+                      <tr key={x.id}>
+                        <td>{x.productName}</td>
+                        <td>{x.batchNumber}</td>
+                        <td>{x.expiryDate}</td>
+                        <td className="right">{x.quantity}</td>
+                        <td className="right">
+                          <span
+                            className={
+                              "pill " +
+                              ((x.status || "").toLowerCase().includes("expired")
+                                ? "pill-bad"
+                                : "pill-warn")
+                            }
+                          >
+                            {x.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div className="muted note">Showing first 12 items…</div>
+              </div>
+            )}
+          </div>
+
+          {/* Monthly Expiry Loss */}
+          <div className="card">
+            <div className="card-title">
+              <h2>Monthly Expiry (Expired Qty)</h2>
+              <span className="muted">Bar chart (simple)</span>
+            </div>
+
+            {monthlyExpiryLoss.length === 0 ? (
+              <div className="empty">No expired data yet.</div>
+            ) : (
+              <div className="bars">
+                {monthlyExpiryLoss.map((x) => {
+                  const pct = Math.round((x.qty / maxQty) * 100);
+                  return (
+                    <div className="bar-row" key={x.month}>
+                      <div className="bar-month">{x.month}</div>
+                      <div className="bar-track">
+                        <div className="bar-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="bar-val">{x.qty} qty</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Fast vs Slow Moving */}
+          <div className="card">
+            <div className="card-title">
+              <h2>Fast vs Slow Moving (Last 30 days)</h2>
+              <span className="muted">Based on sales quantity</span>
+            </div>
+
+            <div className="two-col">
+              <div>
+                <div className="mini-head">Fast</div>
+                {movers.fast.length === 0 ? (
+                  <div className="empty small">No sales data yet.</div>
+                ) : (
+                  <ul className="list">
+                    {movers.fast.map((r, idx) => (
+                      <li key={idx}>
+                        <span>{r.productName}</span>
+                        <b>{r.qty}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div>
+                <div className="mini-head">Slow</div>
+                {movers.slow.length === 0 ? (
+                  <div className="empty small">No sales data yet.</div>
+                ) : (
+                  <ul className="list">
+                    {movers.slow.map((r, idx) => (
+                      <li key={idx}>
+                        <span>{r.productName}</span>
+                        <b>{r.qty}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
-          )}
-        </div>
 
-        {/* Monthly Expiry Loss (Qty based chart for now) */}
-        <div className="card">
-          <div className="card-title">
-            <h2>Monthly Expiry (Expired Qty)</h2>
-            <span className="muted">Bar chart (simple)</span>
-          </div>
-
-          {monthlyExpiryLoss.length === 0 ? (
-            <div className="empty">No expired data yet.</div>
-          ) : (
-            <div className="bars">
-              {monthlyExpiryLoss.map((x) => {
-                const pct = Math.round((x.qty / maxQty) * 100);
-                return (
-                  <div className="bar-row" key={x.month}>
-                    <div className="bar-month">{x.month}</div>
-                    <div className="bar-track">
-                      <div className="bar-fill" style={{ width: `${pct}%` }} />
-                    </div>
-                    <div className="bar-val">{x.qty} qty</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Fast vs Slow Moving */}
-        <div className="card">
-          <div className="card-title">
-            <h2>Fast vs Slow Moving (Last 30 days)</h2>
-            <span className="muted">Based on sales quantity</span>
-          </div>
-
-          <div className="two-col">
-            <div>
-              <div className="mini-head">Fast</div>
-              {movers.fast.length === 0 ? (
-                <div className="empty small">No sales data yet.</div>
-              ) : (
-                <ul className="list">
-                  {movers.fast.map((r, idx) => (
-                    <li key={idx}>
-                      <span>{r.productName}</span>
-                      <b>{r.qty}</b>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div>
-              <div className="mini-head">Slow</div>
-              {movers.slow.length === 0 ? (
-                <div className="empty small">No sales data yet.</div>
-              ) : (
-                <ul className="list">
-                  {movers.slow.map((r, idx) => (
-                    <li key={idx}>
-                      <span>{r.productName}</span>
-                      <b>{r.qty}</b>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <div className="muted note">
+              (Later you’ll combine this with expiry to show “Sales vs Expiry
+              comparison”.)
             </div>
           </div>
 
-          <div className="muted note">
-            (Later you’ll combine this with expiry to show “Sales vs Expiry comparison”.)
-          </div>
-        </div>
-
-        {/* AI placeholder */}
-        <div className="card">
-          <div className="card-title">
-            <h2>AI Expiry Risk (Coming Soon)</h2>
-            <span className="muted">Placeholder</span>
-          </div>
-          <div className="empty">
-            AI predictions will appear here once the model is connected.
+          {/* AI placeholder */}
+          <div className="card">
+            <div className="card-title">
+              <h2>AI Expiry Risk (Coming Soon)</h2>
+              <span className="muted">Placeholder</span>
+            </div>
+            <div className="empty">
+              AI predictions will appear here once the model is connected.
+            </div>
           </div>
         </div>
       </div>
